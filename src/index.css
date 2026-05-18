@@ -1,13 +1,20 @@
 :root {
-  --primary: #c97e42;
-  --primary-dark: #a9602a;
-  --bg: #faf5ed;
+  /* Colores de Prototipo (Mantenidos en Gris/Neutro) */
+  --primary: #333333;
+  --primary-dark: #000000;
+  --bg: #f4f4f4;
   --surface: #ffffff;
-  --text: #3e2723;
-  --text-light: #704b38;
-  --border: #e3d1c4;
-  --error: #d32f2f;
-  --success: #388e3c;
+  --text: #222222;
+  --text-light: #555555;
+  --border: #cccccc;
+  
+  /* Colores de Respaldo (Comentados para futuro) */
+  /* --success: #388e3c; */
+  /* --error: #d32f2f; */
+  /* --warning: #c97e42; */
+  
+  --success: #666666; /* Gris para éxito en prototipo */
+  --error: #444444;   /* Gris oscuro para error en prototipo */
   
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -43,22 +50,20 @@ body {
 }
 
 .header h1 {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
 .header-buttons button {
   background-color: rgba(255,255,255,0.2);
-  border: none;
+  border: 1px solid rgba(255,255,255,0.4);
   color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
+  padding: 0.4rem 0.8rem;
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.header-buttons button:hover {
-  background-color: rgba(255,255,255,0.3);
+  font-size: 0.8rem;
 }
 
 .main-content {
@@ -68,19 +73,18 @@ body {
 
 .card {
   background: var(--surface);
-  border-radius: 8px;
+  border: 1px solid var(--border);
   padding: 1.5rem;
   margin-bottom: 1rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-  border: 1px solid var(--border);
 }
 
 .card-title {
   margin-bottom: 1rem;
   color: var(--text);
-  font-size: 1.2rem;
-  border-bottom: 2px solid var(--border);
+  font-size: 1.1rem;
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.5rem;
+  font-weight: bold;
 }
 
 input, button, select {
@@ -93,22 +97,19 @@ input, button, select {
   padding: 0.75rem;
   margin-bottom: 1rem;
   border: 1px solid var(--border);
-  border-radius: 4px;
   background-color: #fff;
 }
 
 .btn {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid var(--primary);
   background-color: var(--primary);
   color: white;
   cursor: pointer;
   text-align: center;
   font-weight: 500;
   width: 100%;
-  transition: background-color 0.2s;
 }
 
 .btn:hover {
@@ -116,25 +117,22 @@ input, button, select {
 }
 
 .btn-secondary {
-  background-color: var(--border);
+  background-color: #eee;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Info Box - Neutralizado */
+.info-box {
+  background-color: #fff;
+  border: 1px dashed var(--primary);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
   color: var(--text);
 }
-.btn-secondary:hover {
-  background-color: #cbb4a3;
-}
 
-/* Utilities */
-.text-center { text-align: center; }
-.mb-1 { margin-bottom: 1rem; }
-.mt-1 { margin-top: 1rem; }
-.flex { display: flex; }
-.justify-between { justify-content: space-between; }
-.align-center { align-items: center; }
-.gap-1 { gap: 1rem; }
-.text-error { color: var(--error); }
-.text-success { color: var(--success); }
-
-/* Tables */
+/* Tables and Mobile Optimization */
 .responsive-table {
   width: 100%;
   border-collapse: collapse;
@@ -148,16 +146,16 @@ input, button, select {
 }
 
 .responsive-table th {
-  background-color: var(--bg);
-  color: var(--text-light);
-  font-weight: 600;
+  background-color: #f9f9f9;
+  font-size: 0.85rem;
+  text-transform: uppercase;
 }
 
 /* Modals */
 .modal-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(255,255,255,0.9); /* Más claro para prototipo */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -168,14 +166,61 @@ input, button, select {
 .modal-content {
   background: white;
   padding: 2rem;
-  border-radius: 8px;
-  max-width: 400px;
+  border: 2px solid var(--primary);
+  max-width: 450px;
   width: 100%;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
 }
 
+/* --- MOBILE RESPONSIVE (STACKING) --- */
 @media (max-width: 600px) {
-  .app-container {
-    padding-bottom: 2rem;
+  /* Convertimos tablas en bloques apilados */
+  .responsive-table, 
+  .responsive-table thead, 
+  .responsive-table tbody, 
+  .responsive-table th, 
+  .responsive-table td, 
+  .responsive-table tr {
+    display: block;
   }
+  
+  .responsive-table thead tr {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+  }
+  
+  .responsive-table tr {
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+  }
+  
+  .responsive-table td {
+    border: none;
+    border-bottom: 1px solid #eee;
+    position: relative;
+    padding-left: 50%;
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  
+  .responsive-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0.5rem;
+    width: 45%;
+    padding-right: 10px;
+    white-space: nowrap;
+    text-align: left;
+    font-weight: bold;
+    font-size: 0.8rem;
+    color: var(--text-light);
+  }
+
+  .flex { flex-direction: column; }
+  .gap-1 { gap: 0.5rem; }
+  .btn { width: 100% !important; margin-bottom: 0.5rem; }
 }

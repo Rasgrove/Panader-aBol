@@ -9,13 +9,18 @@ export const AppProvider = ({ children }) => {
   const [history, setHistory] = useState(initialData.history);
   const [user, setUser] = useState(null);
 
+  const removeAccents = (str) => {
+    if (!str) return str;
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  };
+
   // Helper to add history
   const addHistoryLog = (type, description, amount = null) => {
     const newLog = {
       id: 'h-' + Date.now(),
       timestamp: new Date().toISOString(),
-      type,
-      description,
+      type: removeAccents(type),
+      description: removeAccents(description),
       amount
     };
     setHistory(prev => [newLog, ...prev]);
@@ -26,7 +31,7 @@ export const AppProvider = ({ children }) => {
     const authUser = users[username];
     if (authUser && authUser.password === password) {
       setUser(authUser);
-      addHistoryLog('LOGIN', `Usuario ${username} inició sesión`);
+      addHistoryLog('INGRESO', `Usuario ${username} inicio sesion`);
       return true;
     }
     return false;
@@ -34,7 +39,7 @@ export const AppProvider = ({ children }) => {
 
   const logout = () => {
     if (user) {
-      addHistoryLog('LOGOUT', `Usuario ${user.username} cerró sesión`);
+      addHistoryLog('SALIDA', `Usuario ${user.username} cerro sesion`);
     }
     setUser(null);
   };
@@ -58,13 +63,13 @@ export const AppProvider = ({ children }) => {
 
     setInventory(newInventory);
     setCash(prev => prev + totalSale);
-    addHistoryLog('SALE', descriptionStr.slice(0, -2) + ` por vendedor`, totalSale);
+    addHistoryLog('VENTA', descriptionStr.slice(0, -2) + ` por vendedor`, totalSale);
   };
 
   // Admin functions
   const updateCash = (newTotal) => {
     setCash(newTotal);
-    addHistoryLog('ADMIN_EDIT', 'Caja modificada manualmente por Admin', newTotal);
+    addHistoryLog('EDICION_ADMIN', 'Caja modificada manualmente por Admin', newTotal);
   };
 
   const updateProductStock = (id, newStock) => {
@@ -72,7 +77,23 @@ export const AppProvider = ({ children }) => {
     if (!product) return;
     
     setInventory(inventory.map(p => p.id === id ? { ...p, stock: newStock } : p));
-    addHistoryLog('ADMIN_EDIT', `Inventario modificado para ${product.name} a ${newStock}`);
+    addHistoryLog('EDICION_ADMIN', `Stock modificado: ${product.name} a ${newStock}`);
+  };
+
+  const updateProductPrice = (id, newPrice) => {
+    const product = inventory.find(p => p.id === id);
+    if (!product) return;
+    
+    setInventory(inventory.map(p => p.id === id ? { ...p, price: parseFloat(newPrice) } : p));
+    addHistoryLog('EDICION_ADMIN', `Precio modificado: ${product.name} de Bs. ${product.price} a Bs. ${newPrice}`);
+  };
+
+  const deleteProduct = (id) => {
+    const product = inventory.find(p => p.id === id);
+    if (!product) return;
+
+    setInventory(inventory.filter(p => p.id !== id));
+    addHistoryLog('EDICION_ADMIN', `Producto ELIMINADO: ${product.name}`);
   };
 
   const addProductType = (name, price, stock) => {
@@ -83,14 +104,14 @@ export const AppProvider = ({ children }) => {
       stock: parseInt(stock, 10)
     };
     setInventory([...inventory, newProduct]);
-    addHistoryLog('ADMIN_EDIT', `Nuevo producto creado: ${name}`);
+    addHistoryLog('EDICION_ADMIN', `Nuevo producto creado: ${name}`);
   };
 
   return (
     <AppContext.Provider value={{
       cash, inventory, history, user,
       login, logout, processSale,
-      updateCash, updateProductStock, addProductType
+      updateCash, updateProductStock, updateProductPrice, deleteProduct, addProductType
     }}>
       {children}
     </AppContext.Provider>
